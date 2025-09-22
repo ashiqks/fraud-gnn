@@ -14,3 +14,10 @@ CALL apoc.export.csv.query(
   "edges.csv",
   {}
 );
+
+// Optional: verify counts by loading the generated CSVs
+CALL apoc.load.csv('file:///transactions_features.csv') YIELD map
+RETURN count(map) AS transactions_features_rows;
+
+CALL apoc.load.csv('file:///edges.csv') YIELD map
+RETURN count(map) AS edges_rows;

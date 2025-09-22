@@ -5,6 +5,7 @@ Integrate Neo4j GDS (PageRank, Louvain, FastRP) with PyTorch Geometric (GraphSAG
 ## Layout
 - scripts/cypher: Neo4j ingestion, projection, features, export
 - data/: CSV exports from Neo4j
+- src/fraud_gnn: Python package with data loaders and later utilities
 - models/, train scripts to be added in later steps
 
 ## Setup
@@ -15,6 +16,12 @@ Integrate Neo4j GDS (PageRank, Louvain, FastRP) with PyTorch Geometric (GraphSAG
 
 ## Notes
 - PyG install depends on your CUDA/CPU. See https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html
+
+### Using the loader
+```python
+from fraud_gnn import load_neo4j_csv
+data, node_ids = load_neo4j_csv("data/transactions_features.csv", "data/edges.csv")
+```
 
 ## Dataset
 - Recommended: Elliptic Bitcoin Transactions dataset (Kaggle). It provides

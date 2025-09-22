@@ -6,4 +6,6 @@ matplotlib~=3.9
 seaborn~=0.13
 jupyter~=1.0
 torch~=2.3
-# Install PyG separately per CUDA/CPU instructions
+torch-geometric>=2.5
+# Note: torch-scatter/torch-sparse/torch-cluster/torch-spline-conv wheels may
+# require platform-specific URLs; consult PyG installation docs if needed.
