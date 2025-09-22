@@ -43,3 +43,9 @@ data, node_ids = load_neo4j_csv("data/transactions_features.csv", "data/edges.cs
 
 ### Export
 - Run `scripts/cypher/04_export_tables.cypher` to create `transactions_features.csv` and `edges.csv` in the DB Import folder.
+
+## Target task
+- We start with node-level classification on `:Transaction` nodes.
+  - Labels: `label=1` illicit, `label=0` licit, `label=-1` unknown (ignored for supervised loss).
+  - Features: GDS `pagerank`, `community`, and `fastRP` embeddings; `time_step` available for temporal splits.
+  - Temporal split suggestion: train on early `time_step`, validate on middle, test on later steps to reduce leakage.
