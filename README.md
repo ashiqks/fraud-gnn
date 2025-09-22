@@ -15,3 +15,24 @@ Integrate Neo4j GDS (PageRank, Louvain, FastRP) with PyTorch Geometric (GraphSAG
 
 ## Notes
 - PyG install depends on your CUDA/CPU. See https://pytorch-geometric.readthedocs.io/en/latest/install/installation.html
+
+## Dataset
+- Recommended: Elliptic Bitcoin Transactions dataset (Kaggle). It provides
+  - `elliptic_txs_classes.csv` (labels per transaction)
+  - `elliptic_txs_features.csv` (includes `time_step`)
+  - `elliptic_txs_edgelist.csv` (directed edges between transactions)
+
+### Download
+1. Download from Kaggle (search "Elliptic Data Set").
+2. Extract the three CSVs.
+3. Copy them into your Neo4j DB Import folder (Neo4j Desktop → DB → … → Open Folder → Import).
+
+### Ingest to Neo4j
+- Use the Cypher in `scripts/cypher/01_import_elliptic.cypher` inside Neo4j Browser.
+  - It creates `:Transaction` nodes with `tx_id`, `class_raw`, `label`, `time_step` and `:TX_TO` relationships.
+
+### Feature generation
+- Run `scripts/cypher/02_gds_projection.cypher` then `03_gds_features.cypher` to compute PageRank, Louvain, and FastRP.
+
+### Export
+- Run `scripts/cypher/04_export_tables.cypher` to create `transactions_features.csv` and `edges.csv` in the DB Import folder.
