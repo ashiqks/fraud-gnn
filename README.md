@@ -44,6 +44,33 @@ data, node_ids = load_neo4j_csv("data/transactions_features.csv", "data/edges.cs
 ### Export
 - Run `scripts/cypher/04_export_tables.cypher` to create `transactions_features.csv` and `edges.csv` in the DB Import folder.
 
+## End-to-end pipeline
+1) Neo4j Desktop
+   - Enable GDS + APOC plugins.
+   - Move APOC settings to `apoc.conf` (Neo4j 5):
+     - apoc.export.file.enabled=true
+     - apoc.import.file.enabled=true
+   - Keep in `neo4j.conf`:
+     - dbms.security.procedures.unrestricted=gds.*,apoc.*
+     - dbms.security.procedures.allowlist=gds.*,apoc.*
+     - server.directories.import=import
+2) Import Elliptic CSVs → run `01_import_elliptic.cypher`.
+3) Project + compute features → run `02_gds_projection.cypher`, `03_gds_features.cypher` (uses write()).
+4) Export tables → run `04_export_tables.cypher` (creates `transactions_features.csv`, `edges.csv`).
+5) Train GraphSAGE
+   - python train_graphsage.py --nodes data/transactions_features.csv --edges data/edges.csv --epochs 50
+6) Evaluate
+   - python eval_graphsage.py --nodes data/transactions_features.csv --edges data/edges.csv --ckpt checkpoints/graphsage.pt
+7) Write back to Neo4j
+   - python scripts/writeback_predictions.py --password <neo4j_password>
+
+## Helper scripts
+- scripts/cypher/01_import_elliptic.cypher
+- scripts/cypher/02_gds_projection.cypher
+- scripts/cypher/03_gds_features.cypher
+- scripts/cypher/04_export_tables.cypher
+- scripts/writeback_predictions.py
+
 ## Target task
 - We start with node-level classification on `:Transaction` nodes.
   - Labels: `label=1` illicit, `label=0` licit, `label=-1` unknown (ignored for supervised loss).
